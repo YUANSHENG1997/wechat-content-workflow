@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "timezone": "Asia/Shanghai",
+  "cadence_days": 3,
+  "local_time": "09:00",
+  "time_selection": "local_default",
+  "source_mode": "automatic_search_and_selection",
+  "max_candidate_videos": 5,
+  "max_transcript_attempts_per_run": 2,
+  "max_articles_per_run": 1,
+  "redundancy": {
+    "reserve_material_target": 2,
+    "reserve_materials_are_full_articles": false,
+    "reserve_fetches_share_transcript_attempt_budget": true,
+    "reserve_metadata_recheck_after_days": 7,
+    "state_backup_generations": 3,
+    "readonly_transient_retry_delays_seconds": [
+      10,
+      30
+    ],
+    "retry_rate_limit_within_same_run": false,
+    "extra_final_source_audit": true,
+    "draft_creation_requests_per_article_per_run": 1,
+    "upload_journal_is_authoritative_for_unknown_results": true
+  },
+  "destination": "wechat_draft_only",
+  "expected_account_masked": "SET_ME",
+  "author": "",
+  "cover_source": "PPA_photo_library",
+  "cover_replenishment_batch": 5,
+  "cover_ratios": [
+    "21:9",
+    "1:1"
+  ],
+  "public_reference_appendix": false,
+  "catch_up_missed_runs": false,
+  "require_source_qa": true,
+  "require_independent_reading_qa": true,
+  "require_cover_visual_qa": true,
+  "require_draft_readback": true,
+  "formal_publish_authorized": false,
+  "quality_manifest_version": 2,
+  "require_prepublication_score": true,
+  "cover_style": "editorial_color_v3",
+  "cover_style_document": "docs/pickleball_cover_style.md",
+  "cover_color_policy": "natural_color_no_monochrome"
+}

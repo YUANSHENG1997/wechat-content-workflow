@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "initialized_at": null,
+  "status": "ready",
+  "automation_id": null,
+  "automation_status": "not_configured",
+  "current": null,
+  "last_success_at": null,
+  "last_run": {},
+  "completed": [],
+  "reserve_materials": [],
+  "rejected_candidates": [],
+  "ready_drafts": [],
+  "blocking_issue": null
+}
