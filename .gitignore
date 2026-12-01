@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+local_settings.json
+.venv/
+.runtime/
+.uv-cache/
+__pycache__/
+*.pyc
+*.log
+node_modules/
+work/
+outputs/
+private/
+assets/ppa_image_library/*
+!assets/ppa_image_library/README.md

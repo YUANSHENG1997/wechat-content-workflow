@@ -1,0 +1,9 @@
+{
+  "name": "wechat-content-workflow",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Optional browser rendering for color article covers",
+  "dependencies": {
+    "playwright": ">=1.56.0 <2"
+  }
+}
