@@ -1,0 +1,49 @@
+# 微信公众号内容工作流
+
+模块化的中文文章生产流程：真实素材 → 结构改写 → 来源与阅读质检 → 彩色封面 → 排版与评分 → 草稿上传及回读。
+
+本仓库保存代码、流程与模板。内容理解和实际审阅由运行此流程的智能体及审阅者承担；它不是安装后自主写作的独立后台程序。上传目标是微信公众号草稿箱，不默认正式发表或群发。
+
+## 模块
+
+| 模块 | 入口 |
+| --- | --- |
+| 进度、运行锁、恢复及同日完成拦截 | scripts/pickleball_autoloop_state.py |
+| 外部字幕适配 | scripts/pickleball_autoloop_fetch.py |
+| 本地SRT切分 | scripts/prepare_transcript_chunks.py |
+| 审阅、评分及文件版本绑定 | src/wechat_copilot/publishing.py |
+| 只读检查与显式冻结 | scripts/pickleball_package_check.py |
+| 草稿上传与实际回读 | scripts/pickleball_autoloop_upload.py |
+| 标准库传输 | src/wechat_copilot/draft_transport.py |
+| 彩色封面模板和渲染 | assets/templates/pickleball_editorial_v3.html、scripts/render_pickleball_cover.cjs |
+
+## 检查与初始化
+
+Python 3.10或更高版本。核心上传、验收及离线回归只使用标准库。
+
+```sh
+python -B -m unittest discover -s tests -v
+python -B scripts/init_workspace.py
+```
+
+测试使用独立模拟文件及假接口，不需要真实账号、文章、比赛照片或外部backend。初始化只建立空本地配置，保留已有文件。
+
+运行配置见[安装与依赖](docs/setup.md)，生产顺序见[流程手册](docs/workflow.md)，另见[彩色封面](docs/cover-style.md)和[评分规则](docs/scoring.md)。
+
+## 验收保护
+
+- 必需质检项必须完整且为布尔true，不能靠一个无关的true放行。
+- 新稿必须有v2验收清单、真实审阅和匹配当前文件版本的评分。
+- 审阅绑定正文、发布稿、HTML、实际封面及QA；改稿后旧结论失效。
+- 实际上传封面与审核路径一致，并使用校验时保存的同一份字节。
+- 同日成功后不启动新一篇，未完成任务优先恢复。
+- 已有ID或创建结果不明时不重复创建，创建请求不自动重试。
+- 成功以回读标题、摘要、正文和封面一致为准。
+
+程序检查不证明内容理解正确，也不代替来源复核或视觉检查。
+
+## 仓库边界
+
+不收录密钥、令牌、真实运行状态、草稿ID、私人文章、原始字幕、流量数据和比赛照片。.env、local_settings.json、work、outputs均默认忽略提交。模板不附第三方照片或字体。
+
+外部技能、字幕backend及调度需要在实际运行环境另行配置，均未伪装成已包含。旧API CLI是可选兼容模块，生产流程统一使用带保护的scripts入口。
