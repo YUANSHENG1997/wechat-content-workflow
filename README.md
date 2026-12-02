@@ -1,6 +1,6 @@
 # 微信公众号内容工作流
 
-一个面向 Codex 的中文公众号内容生产 Skill，配套模块化脚本、流程文档与自然彩色封面模板。适合将真实字幕、访谈笔记或已有素材整理成可独立阅读的公众号文章，也支持续作、审阅和经授权的草稿上传。
+**v0.3.0 完整版**：一个面向 Codex 的中文公众号内容生产 Skill，内置 YouTube 字幕提取、本地字幕导入、写作与审阅说明，配套模块化脚本和自然彩色封面模板。适合将真实字幕、访谈笔记或已有素材整理成可独立阅读的公众号文章，也支持续作、审阅和经授权的草稿上传。
 
 **真实素材 → 结构改写 → 来源与阅读质检 → 彩色封面 → 排版与评分 → 草稿上传及回读**
 
@@ -8,6 +8,7 @@
 
 ## 能做什么
 
+- 接收 YouTube 链接或视频 ID，提取原始字幕及时间轴；也支持真实 SRT/VTT/JSON。
 - 把讲者素材改成作者向读者直接讲解的正文，同时保留原意与内部溯源。
 - 分开检查来源准确性、阅读效果、作者口吻和发布文件的一致性。
 - 制作自然彩色封面，保留比赛照片的真实内容并检查手机缩略图。
@@ -32,14 +33,25 @@
 用 $wechat-content-workflow，验收这篇已确认的文章，通过后上传到草稿箱并回读核验。
 ```
 
-完整生产还需配置内容技能或等效能力、字幕来源、浏览器依赖，以及上传所需的微信账号。详见 [安装与依赖](docs/setup.md)。单独安装本 Skill 不会自动安装这些依赖，也不会创建定时任务。
+字幕实现和成文说明已包含，不再依赖另一个 backend 项目，也不要求安装其他内容技能。联网提取需安装 Python 字幕依赖，封面需浏览器组件，上传需配置自己的微信账号；详见 [安装与依赖](docs/setup.md)。安装 Skill 不会自动创建定时任务。
+
+YouTube 快速开始：
+
+```sh
+python -m pip install ".[youtube]"
+python -B scripts/pickleball_autoloop_fetch.py "https://www.youtube.com/watch?v=VIDEO_ID"
+```
+
+把 VIDEO_ID 替换为真实 ID。语言、备用路径、本地导入和失败处理见 [字幕操作](docs/transcripts.md)；无字幕或受限视频不保证可提取。
 
 ## 模块
 
 | 模块 | 入口 |
 | --- | --- |
 | 进度、运行锁、恢复及同日完成拦截 | scripts/pickleball_autoloop_state.py |
-| 外部字幕适配 | scripts/pickleball_autoloop_fetch.py |
+| 内置 YouTube 提取与 SRT/VTT/JSON 导入 | scripts/pickleball_autoloop_fetch.py |
+| 提供方、解析与字幕溯源 | src/wechat_copilot/transcripts.py、transcript_artifacts.py |
+| 内置成文、编辑与排版 | docs/editorial.md |
 | 本地SRT切分 | scripts/prepare_transcript_chunks.py |
 | 审阅、评分及文件版本绑定 | src/wechat_copilot/publishing.py |
 | 只读检查与显式冻结 | scripts/pickleball_package_check.py |
@@ -56,9 +68,11 @@ python -B -m unittest discover -s tests -v
 python -B scripts/init_workspace.py
 ```
 
-测试使用独立模拟文件及假接口，不需要真实账号、文章、比赛照片或外部backend。初始化只建立空本地配置，保留已有文件。
+回归测试使用独立模拟文件及假接口，不需要真实账号、文章、比赛照片或外部项目；默认测试不访问网络。初始化只建立空本地配置，保留已有文件。
 
 运行配置见[安装与依赖](docs/setup.md)，生产顺序见[流程手册](docs/workflow.md)，另见[彩色封面](docs/cover-style.md)和[评分规则](docs/scoring.md)。
+
+本版本的安装、42 项回归与真实字幕测试结果见[交付质检](docs/quality-report.md)。
 
 ## 验收保护
 
@@ -76,4 +90,4 @@ python -B scripts/init_workspace.py
 
 不收录密钥、令牌、真实运行状态、草稿ID、私人文章、原始字幕、流量数据和比赛照片。.env、local_settings.json、work、outputs均默认忽略提交。模板不附第三方照片或字体。
 
-外部技能、字幕backend及调度需要在实际运行环境另行配置，均未伪装成已包含。旧API CLI是可选兼容模块，生产流程统一使用带保护的scripts入口。
+外部内容技能为可选增强；模型、网络、Python/浏览器依赖、微信权限和调度由实际环境提供。旧API CLI是可选兼容模块，生产流程统一使用带保护的scripts入口。
