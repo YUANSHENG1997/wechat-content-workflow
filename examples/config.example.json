@@ -42,6 +42,6 @@
   "quality_manifest_version": 2,
   "require_prepublication_score": true,
   "cover_style": "editorial_color_v3",
-  "cover_style_document": "docs/pickleball_cover_style.md",
+  "cover_style_document": "docs/cover-style.md",
   "cover_color_policy": "natural_color_no_monochrome"
 }
