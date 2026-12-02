@@ -6,17 +6,11 @@ import re
 from pathlib import Path
 
 
-ENTRY_RE = re.compile(
-    r"(?ms)^\s*(\d+)\s*\n"
-    r"(\d{2}:\d{2}:\d{2},\d{3})\s+-->\s+(\d{2}:\d{2}:\d{2},\d{3})\s*\n"
-    r"(.*?)(?=\n\s*\n\s*\d+\s*\n|\Z)"
-)
-
-
-def seconds(value: str) -> float:
-    hours, minutes, rest = value.split(":")
-    secs, millis = rest.split(",")
-    return int(hours) * 3600 + int(minutes) * 60 + int(secs) + int(millis) / 1000
+import sys
+from dataclasses import asdict
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+from wechat_copilot.transcripts import extract_video_id, parse_timed_text
 
 
 def stamp(value: float) -> str:
@@ -32,26 +26,24 @@ def main() -> None:
     parser.add_argument("--chunk-minutes", type=int, default=10)
     args = parser.parse_args()
 
-    raw = args.srt.read_text(encoding="utf-8-sig")
-    segments = []
-    for match in ENTRY_RE.finditer(raw):
-        index, start, end, body = match.groups()
-        text = " ".join(line.strip() for line in body.splitlines() if line.strip())
-        segments.append(
-            {
-                "index": int(index),
-                "start": seconds(start),
-                "duration": max(0.0, seconds(end) - seconds(start)),
-                "text": text,
-            }
-        )
-
+    args.video_id = extract_video_id(args.video_id)
+    if args.chunk_minutes <= 0:
+        parser.error('--chunk-minutes must be positive')
+    raw = args.srt.read_text(encoding='utf-8-sig')
+    segments = [asdict(row) for row in parse_timed_text(raw)]
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    (args.output_dir / f"{args.video_id}_segments.json").write_text(
-        json.dumps(segments, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-
-    chunk_dir = args.output_dir / "_chunks"
+    segment_path = args.output_dir / f'{args.video_id}_segments.json'
+    if segment_path.exists():
+        existing = json.loads(segment_path.read_text(encoding='utf-8'))
+        # Exported SRT is normalized/rounded; preserve the higher fidelity raw JSON.
+        from wechat_copilot.transcripts import render_subtitles, validate_snippets
+        if render_subtitles(validate_snippets(existing)) != render_subtitles(parse_timed_text(raw)):
+            raise RuntimeError('Existing segments differ from this SRT; use a separate output directory')
+    else:
+        segment_path.write_text(json.dumps(segments, ensure_ascii=False, indent=2), encoding='utf-8')
+    chunk_dir = args.output_dir / '_chunks'
+    if chunk_dir.exists() and any(chunk_dir.iterdir()):
+        raise FileExistsError('Chunks already exist; inspect/reuse them or choose a new output directory')
     chunk_dir.mkdir(exist_ok=True)
     size = args.chunk_minutes * 60
     buckets: dict[int, list[dict]] = {}
